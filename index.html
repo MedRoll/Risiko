@@ -493,28 +493,29 @@ input[type=text] {
 @media (max-width: 900px) { #drawerbtn { display: inline-grid; } .topbar .tools { gap: 6px; } .icon-btn { width: 34px; height: 34px; } }
 /* su schermi larghi la barra resta su una riga: è il testo ad andare a capo, non i pulsanti */
 @media (min-width: 1100px) { .bar { flex-wrap: nowrap; gap: 8px; } .bar .msg { min-width: 200px; flex: 1 1 auto; } .bar > :not(.msg), .bar .btn { flex-shrink: 0; white-space: nowrap; } .bar .err, .bar .hintline { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); background: var(--parch); border-radius: 10px; padding: 6px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); } }
-/* ---------- Colonna laterale a scomparsa e riquadri richiudibili ---------- */
-.game { transition: grid-template-columns .25s ease; }
-@media (min-width: 901px) { .game.side-hidden { grid-template-columns: minmax(0, 1fr) 0; column-gap: 0; } .game.side-hidden .side { display: none; } }
-.side-toggle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 6; width: 26px; height: 64px; display: grid; place-items: center;
-  border: 1px solid rgba(234,223,196,.25); border-right: 0; border-radius: 10px 0 0 10px; background: rgba(20,16,12,.82); color: #eadfc4; cursor: pointer; padding: 0; }
-.side-toggle:hover { background: rgba(20,16,12,.95); color: #fff; }
-.side-toggle:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
-.side-toggle .badge { position: absolute; top: -6px; left: -8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #c62828; color: #fff; font: 800 .72rem/18px var(--sans); text-align: center; }
-.side-toggle::after { content: attr(data-tip); position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 5px 9px; border-radius: 6px;
-  background: #111; color: #f3ead4; font: 600 .8rem var(--sans); opacity: 0; pointer-events: none; transition: opacity .12s; }
-.side-toggle:hover::after, .side-toggle:focus-visible::after { opacity: 1; transition-delay: .25s; }
-.panel h2:has(.fold) { margin-bottom: .5em; }
-.fold { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font: inherit; color: inherit; }
-.fold svg { opacity: .55; transition: transform .2s; flex: none; }
-.fold:hover svg { opacity: 1; }
-.fold:focus-visible { outline: 2px solid #f2c14e; outline-offset: 3px; border-radius: 4px; }
-.panel.folded { padding-top: 9px; padding-bottom: 9px; flex: none !important; min-height: 0 !important; }
-.panel.folded > :not(h2) { display: none !important; }
-.panel.folded h2 { margin-bottom: 0 !important; }
-.panel.folded .fold svg { transform: rotate(-90deg); }
-@media (max-width: 900px) { .side-toggle { display: none; } }
-@media (prefers-reduced-motion: reduce) { .game, .fold svg { transition: none; } }
+/* ---------- Colonna laterale: riquadri che si richiudono in linguette verticali ---------- */
+@media (min-width: 901px) { .game { grid-template-columns: minmax(0, 1fr) auto; } .side { flex-direction: row !important; align-items: stretch; gap: 8px; } }
+.side-panels { width: 300px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.side-rail { display: flex; flex-direction: column; gap: 8px; width: 34px; }
+.panels-empty .side-panels, .rail-empty .side-rail { display: none; }
+.panel.docked { display: none !important; }
+.panel h2.ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: .45em; border-bottom: 1px solid rgba(127,127,127,.22); }
+.dock { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; opacity: .55; flex: none; color: inherit; }
+.dock:hover { opacity: 1; background: rgba(127,127,127,.18); }
+.dock:focus-visible, .rail-tab:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+.rail-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0 12px; width: 34px; cursor: pointer;
+  background: var(--parch); color: var(--ink); border: 1px solid rgba(127,127,127,.3); border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.25); font: 700 .88rem var(--sans); }
+.rail-tab span { writing-mode: vertical-rl; letter-spacing: .02em; }
+.rail-tab svg { opacity: .6; }
+.rail-tab:hover { filter: brightness(1.08); }
+.rail-tab:hover svg { opacity: 1; }
+.rail-tab .badge { position: absolute; top: -7px; left: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #c62828; color: #fff; font: 800 .72rem/18px var(--sans); text-align: center; }
+@media (max-width: 900px) {
+  .side { flex-direction: column !important; }
+  .side-panels { width: auto; overflow: visible; }
+  .side-rail, .dock { display: none !important; }
+  .panel.docked { display: block !important; }
+}
 .bar .hintline, .bar .err { white-space: normal !important; line-height: 1.35; }
 .bar .hintline { font-weight: 600; border-left: 4px solid #f2c14e; }
 #speedbtn.speed-lenta svg path:nth-child(2) { transform: rotate(-70deg); transform-origin: 12px 15px; }
@@ -2830,18 +2831,18 @@ input[type=text] {
   function renderGame() {
     app.innerHTML = `<div class="game">
   <header class="topbar"><span class="logo">Risiko</span><span class="turn" id="turn"></span><span class="clock" id="clock" hidden></span><span class="spacer"></span><span class="tools">${S.client.code || (ss.get() || {}).code ? `<button class="btn ghost small codebtn" id="codebtn" type="button" data-tip="Copia il codice da mandare agli amici">${esc(S.client.code || ss.get().code)}</button>` : ''}<span class="tb-group" id="hostctl" role="group" aria-label="Comandi dell'host"></span><span class="tb-group" role="group" aria-label="Preferenze"><span class="react-wrap" ${S.client.spectator ? 'hidden' : ''}>${iconBtn('reactbtn', 'smile', 'Reazioni', 'aria-expanded="false"')}<span class="react-pop" id="reactpop" hidden>${R.net.REACTIONS.map(r => `<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</span></span>${iconBtn('soundbtn', R.fx.sound.on ? 'soundOn' : 'soundOff', R.fx.sound.on ? 'Suoni attivi' : 'Suoni spenti', `aria-pressed="${R.fx.sound.on}"`)}${iconBtn('musicbtn', R.music.on ? 'musicOn' : 'musicOff', R.music.on ? 'Musica attiva' : 'Musica spenta', `aria-pressed="${R.music.on}"`)}${S.client.spectator ? '' : iconBtn('autobtn', 'auto', autoOn() ? 'Avanza da solo quando non hai mosse: attivo' : 'Avanza da solo quando non hai mosse: spento', `aria-pressed="${autoOn()}"`)}${iconBtn(null, ...themeIcon(), '', 'theme-btn')}${iconBtn(null, 'help', 'Guida e regole', '', 'help-btn')}</span>${!S.host && !S.client.spectator ? `<span class="tb-group">${iconBtn('leavebtn', 'leave', 'Abbandona la partita', '', 'danger')}</span>` : ''}${iconBtn('drawerbtn', 'menu', 'Pannelli', 'aria-expanded="false"')}</span></header>
-  <section class="board" id="board">${mapSvg(true)}<div class="bar" id="bar" aria-live="polite"></div><button class="side-toggle" id="sidetoggle" type="button"></button><div id="dice"></div><div id="reacts" class="reacts" aria-live="polite"></div><div id="replay" class="replay" hidden></div>
+  <section class="board" id="board">${mapSvg(true)}<div class="bar" id="bar" aria-live="polite"></div><div id="dice"></div><div id="reacts" class="reacts" aria-live="polite"></div><div id="replay" class="replay" hidden></div>
     <div class="zoom" role="group" aria-label="Zoom della mappa"><button id="zoomin" aria-label="Ingrandisci">+</button><button id="zoomout" aria-label="Rimpicciolisci">−</button><button id="zoomfit" aria-label="Mostra tutta la mappa" title="Mostra tutta la mappa" hidden>⤢</button></div></section>
-  <aside class="side"><button class="btn small drawer-close" id="drawerclose" type="button">Chiudi i pannelli</button>
+  <aside class="side"><div class="side-panels" id="sidepanels"><button class="btn small drawer-close" id="drawerclose" type="button">Chiudi i pannelli</button>
     <div class="panel" data-key="players"><h2>Giocatori</h2><ul class="players" id="players"></ul></div>
     <div class="panel chat" id="chatpanel" data-key="chat"><h2>Messaggi</h2><div class="chat-tabs" id="chattabs" role="tablist" aria-label="Conversazioni"></div>
       <ol class="chat-list" id="chatlist" aria-live="polite"></ol>
       ${S.client.spectator ? '<p class="hint">Chi guarda legge i messaggi a tutti, ma non può scrivere.</p>' : `<div class="chat-quick" id="chatquick"></div>
       <form class="chat-form" id="chatform" autocomplete="off"><input id="chatin" maxlength="200" placeholder="Scrivi a tutti…" aria-label="Messaggio"><button class="btn small" type="submit">Invia</button></form>`}</div>
-    ${S.client.spectator ? `<div class="panel" data-key="watch"><h2>Stai guardando</h2><p class="hint">Vedi la mappa e la cronaca, ma non le carte e gli obiettivi dei giocatori.${(S.client.lobby && S.client.lobby.spectators.length > 1) ? ` Con te guardano: ${S.client.lobby.spectators.filter(n => n !== S.client.name).map(esc).join(', ')}.` : ''}</p></div>` : `<div class="panel"><button class="objective" id="obj" aria-describedby="objtxt"><span class="o-hidden">Il tuo obiettivo segreto</span><br><span class="hint" style="color:#cdbf9f">Tieni premuto per leggerlo</span></button><p class="sr" id="objtxt"></p><div class="objprog" id="objprog"></div></div>
+    ${S.client.spectator ? `<div class="panel" data-key="watch"><h2>Stai guardando</h2><p class="hint">Vedi la mappa e la cronaca, ma non le carte e gli obiettivi dei giocatori.${(S.client.lobby && S.client.lobby.spectators.length > 1) ? ` Con te guardano: ${S.client.lobby.spectators.filter(n => n !== S.client.name).map(esc).join(', ')}.` : ''}</p></div>` : `<div class="panel" data-key="obj"><h2>Obiettivo</h2><button class="objective" id="obj" aria-describedby="objtxt"><span class="o-hidden">Il tuo obiettivo segreto</span><br><span class="hint" style="color:#cdbf9f">Tieni premuto per leggerlo</span></button><p class="sr" id="objtxt"></p><div class="objprog" id="objprog"></div></div>
     <div class="panel" data-key="cards"><h2>Le tue carte</h2><div class="hand" id="hand"></div><div id="tris" style="margin-top:8px"></div></div>`}
     <div class="panel log" data-key="log"><h2>Cronaca</h2><ol id="log"></ol></div>
-  </aside>
+  </div><div class="side-rail" id="siderail" aria-label="Riquadri nascosti"></div></aside>
 </div>`;
     S.boardBuilt = true; S.boardMap = R.map.id;
     const board = $('#board > svg');
@@ -3432,30 +3433,38 @@ input[type=text] {
   }
 
   /* ---------- Colonna laterale: si può nascondere tutta, o chiudere i singoli riquadri ---------- */
-  const SIDE_KEY = 'risiko.side', FOLD_KEY = 'risiko.folded';
+  const FOLD_KEY = 'risiko.docked';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const CHEV = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  // ogni riquadro si può richiudere in una linguetta verticale sul bordo destro; cliccando la linguetta si riapre
   function applySide() {
-    const hidden = store.get(SIDE_KEY, false), g = document.querySelector('.game'), b = $('#sidetoggle'); if (!g || !b) return;
-    g.classList.toggle('side-hidden', hidden);
+    const g = document.querySelector('.game'), rail = $('#siderail'); if (!g || !rail) return;
+    const docked = new Set(store.get(FOLD_KEY, []));
+    const panels = [...document.querySelectorAll('.side .panel[data-key]')];
+    panels.forEach(p => p.classList.toggle('docked', docked.has(p.dataset.key)));
+    const open = panels.filter(p => !docked.has(p.dataset.key)).length;
+    g.classList.toggle('panels-empty', open === 0);
+    g.classList.toggle('rail-empty', open === panels.length);
     const unread = Object.values((S.chat && S.chat.unread) || {}).reduce((a, x) => a + x, 0);
-    const label = hidden ? 'Mostra i pannelli laterali' : 'Nascondi i pannelli laterali';
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${hidden ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>${hidden && unread ? `<span class="badge">${unread}</span>` : ''}`;
-    b.setAttribute('aria-label', unread && hidden ? `${label} (${unread} messaggi non letti)` : label); b.dataset.tip = label; b.setAttribute('aria-expanded', !hidden);
+    rail.innerHTML = panels.filter(p => docked.has(p.dataset.key)).map(p => {
+      const k = p.dataset.key, title = p.dataset.title, badge = k === 'chat' && unread ? `<span class="badge">${unread}</span>` : '';
+      return `<button type="button" class="rail-tab" data-key="${k}" aria-label="Mostra ${esc(title)}${badge ? `, ${unread} messaggi non letti` : ''}">${CHEV('M6 9l6 6 6-6')}<span>${esc(title)}</span>${badge}</button>`;
+    }).join('');
+  }
+  function setDocked(key, on) {
+    const f = new Set(store.get(FOLD_KEY, [])); on ? f.add(key) : f.delete(key); store.set(FOLD_KEY, [...f]);
+    applySide();
+    if (key === 'chat' && !on) renderChat();
+    if (!on) { const b = document.querySelector(`.side .panel[data-key="${key}"] .dock`); if (b) b.focus(); }
   }
   function setupSide() {
-    const folded = new Set(store.get(FOLD_KEY, []));
     document.querySelectorAll('.side .panel[data-key]').forEach(p => {
-      const h = p.querySelector('h2'); if (!h || h.querySelector('button')) return;
-      const key = p.dataset.key, title = h.textContent;
-      h.innerHTML = `<button type="button" class="fold" aria-expanded="${!folded.has(key)}"><span>${esc(title)}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-      p.classList.toggle('folded', folded.has(key));
-      h.firstChild.onclick = () => {
-        const f = new Set(store.get(FOLD_KEY, [])); f.has(key) ? f.delete(key) : f.add(key); store.set(FOLD_KEY, [...f]);
-        p.classList.toggle('folded', f.has(key)); h.firstChild.setAttribute('aria-expanded', !f.has(key));
-        if (key === 'chat' && !f.has(key)) renderChat();
-      };
+      const h = p.querySelector('h2'); if (!h || h.querySelector('.dock')) return;
+      const title = h.textContent; p.dataset.title = title;
+      h.classList.add('ph'); h.innerHTML = `<span>${esc(title)}</span><button type="button" class="dock" aria-label="Nascondi ${esc(title)}" title="Nascondi">${CHEV('M9 6l6 6-6 6')}</button>`;
+      h.querySelector('.dock').onclick = () => setDocked(p.dataset.key, true);
     });
-    $('#sidetoggle').onclick = () => { store.set(SIDE_KEY, !store.get(SIDE_KEY, false)); applySide(); if (!store.get(SIDE_KEY, false)) renderChat(); };
+    $('#siderail').onclick = e => { const b = e.target.closest('.rail-tab'); if (b) setDocked(b.dataset.key, false); };
     applySide();
   }
 
@@ -3463,7 +3472,7 @@ input[type=text] {
   S.chat = { msgs: [], tab: 'all', unread: {} };
   const QUICK = ['Facciamo una tregua?', 'Accetto la tregua', 'No, grazie', 'Attacchiamo insieme?', 'La tregua è finita'];
   const convOf = m => m.to === null ? 'all' : (m.from === meId() ? m.to : m.from);
-  const chatPanelVisible = () => { const g = document.querySelector('.game'), cp = $('#chatpanel'); return g && cp && !cp.classList.contains('folded') && (innerWidth > 900 ? !g.classList.contains('side-hidden') : g.classList.contains('drawer-open')); };
+  const chatPanelVisible = () => { const g = document.querySelector('.game'), cp = $('#chatpanel'); return g && cp && (innerWidth > 900 ? !cp.classList.contains('docked') : g.classList.contains('drawer-open')); };
   function onChat(m) {
     S.chat.msgs.push(m); if (S.chat.msgs.length > 200) S.chat.msgs.shift();
     const conv = convOf(m), mine = m.from === meId();
